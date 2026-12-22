@@ -212,12 +212,22 @@ jobs:
   package:
     needs: apks
     if: ${{ !cancelled() && needs.apks.result == 'success' && needs.apks.outputs.package != 'false' }}
-    runs-on: macos-15  # Apple Silicon
+    # Apple Silicon. The repository variable PACKAGE_RUNNER (as STARTUP_GATE_RUNNER in startup-gate.yml) sends it to a
+    # self-hosted Mac, for pull requests from this repository's own branches only: what main and a tag package is what
+    # people download, so that is always made on GitHub's machine, where no other job ran before. Routing again: the
+    # Mac's own job-started hook is what refuses the rest (docs/startup-gate.md, "A self-hosted Mac").
+    runs-on: >-
+      ${{ fromJSON((vars.PACKAGE_RUNNER && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository) && vars.PACKAGE_RUNNER || '"macos-15"') }}
     timeout-minutes: 60
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      # As in startup-gate.yml: a self-hosted Mac must not sleep mid-run.
+      - name: Keep the Mac awake
+        if: runner.environment == 'self-hosted'
+        run: nohup caffeinate -dims -t 3600 >/dev/null 2>&1 &
       - name: Cache JDK 24
         uses: actions/cache@v4
         if: runner.environment == 'github-hosted'
@@ -306,6 +316,10 @@ jobs:
         run: scripts/check-use.sh
       - name: Sandbox writes (nothing that runs outside the sandbox is writable from it)
         run: scripts/check-sandbox-writes.sh
+      # The check above made the installed release read-only, and a runner that stays empties its temporary folder.
+      - name: Let the runner clean up
+        if: ${{ always() && runner.environment == 'self-hosted' }}
+        run: chmod -R u+w "$RUNNER_TEMP/inst" 2>/dev/null || true
       - name: Checksums
         run: |
           cd dist
