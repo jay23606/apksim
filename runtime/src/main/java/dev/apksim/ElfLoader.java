@@ -62,6 +62,7 @@ final class ElfLoader {
     if (libDir != null) return libDir;
     Path dir = libraryDir();
     System.load(HostOs.runtimeLib("libelfloader").toString());
+    nativeSetScratch(Storage.scratch().toString());
     if (HostOs.MAC) {
       // Natives follow `network offline` too (native/bionic_net.c). Linux's shim has no network layer of its own.
       nativeSetOffline(dev.apksim.net.Net.offline());
@@ -359,6 +360,8 @@ final class ElfLoader {
   private static native long nativeLoad(String path, String searchDir, long space, ClassLoader loader);
 
   private static native void nativeSetOffline(boolean offline);
+
+  private static native void nativeSetScratch(String folder);
 
   /** macOS only (native/jnibridge.c): move writable data off pages it shares with code instead of refusing. */
   private static native void nativeSetMoveSharedData(boolean on);
