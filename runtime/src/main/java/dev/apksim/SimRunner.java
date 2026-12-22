@@ -492,6 +492,7 @@ public class SimRunner extends RobolectricTestRunner {
       if (isLoaded(loader, "dev.apksim.net.NetFailures")) dev.apksim.net.NetFailures.reset();
       if (isLoaded(loader, "dev.apksim.net.TrafficCounters")) dev.apksim.net.TrafficCounters.reset();
       if (isLoaded(loader, "dev.apksim.camera.FakeCamera")) dev.apksim.camera.FakeCamera.reset();
+      if (isLoaded(loader, "dev.apksim.camera.ShadowSimCameraManager")) dev.apksim.camera.ShadowSimCameraManager.reset();
       if (isLoaded(loader, "dev.apksim.ExternalBinders")) ExternalBinders.clear();
       if (isLoaded(loader, "com.google.android.wearable.compat.WearableActivityController")) {
         com.google.android.wearable.compat.WearableActivityController.reset();
