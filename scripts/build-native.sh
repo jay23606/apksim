@@ -38,10 +38,12 @@ clang -O2 -dynamiclib -I"$JDK/include" -I"$JDK/include/darwin" -o "$ROOT/work/ru
 clang -O2 -dynamiclib -o "$ROOT/work/runtime/libloopback.dylib.new" "$ROOT/native/loopback.c"
 # External storage at /storage/emulated/0 (DevicePaths): file calls on it reach the data slot's sdcard folder.
 clang -O2 -dynamiclib -I"$JDK/include" -I"$JDK/include/darwin" -o "$ROOT/work/runtime/libdevicepaths.dylib.new" "$ROOT/native/devicepaths.c"
+# android.util.Xml.parse with a SAX handler (NativeExpat.java): Android's ExpatParser over macOS's Expat.
+clang -O2 -Wall -dynamiclib -I"$JDK/include" -I"$JDK/include/darwin" -lexpat -o "$ROOT/work/runtime/libexpatparser.dylib.new" "$ROOT/native/expatparser.c"
 # The system shell (`apksim os`, docs/multi-app.md): several apps' screens in one window, from their shared surfaces.
 clang -O2 -fobjc-arc -Wall -framework Cocoa -framework QuartzCore -framework IOSurface -framework ImageIO \
   -framework CoreText -framework CoreImage -framework UniformTypeIdentifiers -lbsm -o "$ROOT/work/runtime/apksim-shell.new" "$ROOT/native/shell.m" "$ROOT/native/surfaceclient.m"
 mv -f "$ROOT/work/runtime/apksim-client.new" "$ROOT/work/runtime/apksim-client"
 mv -f "$ROOT/work/runtime/apksim-shell.new" "$ROOT/work/runtime/apksim-shell"
 # Rename into place, so running instances keep the libraries they mapped.
-for l in libsimwindow libelfloader libgpushader libvtdecoder libh264enc libsimaudio libaudioenc libstandby libheaptrim libthreadqos libloopback libdevicepaths libsharedsurface; do mv -f "$ROOT/work/runtime/$l.dylib.new" "$ROOT/work/runtime/$l.dylib"; done
+for l in libsimwindow libelfloader libgpushader libvtdecoder libh264enc libsimaudio libaudioenc libstandby libheaptrim libthreadqos libloopback libdevicepaths libsharedsurface libexpatparser; do mv -f "$ROOT/work/runtime/$l.dylib.new" "$ROOT/work/runtime/$l.dylib"; done
